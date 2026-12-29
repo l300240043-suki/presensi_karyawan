@@ -95,6 +95,10 @@ class _PresensiPageState extends State<PresensiPage> {
     }
   }
 
+  Widget cek(String teks, bool ok) => Card(
+        child: ListTile(title: Text(teks), trailing: Icon(ok ? Icons.check_circle : Icons.cancel, color: ok ? Colors.green : Colors.red)),
+      );
+
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(widget.type == 'masuk' ? 'Presensi Masuk' : 'Presensi Pulang')),
@@ -112,7 +116,18 @@ class _PresensiPageState extends State<PresensiPage> {
             onChanged: (v) => setState(() => office = offices.firstWhere((o) => o['id'] == v)),
           ),
           const SizedBox(height: 24),
-          Text(pesan, textAlign: TextAlign.center),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(children: [
+                Icon(boleh ? Icons.location_on : Icons.location_off, size: 56, color: boleh ? Colors.green : Colors.red),
+                const SizedBox(height: 12),
+                Text(pesan, textAlign: TextAlign.center),
+              ]),
+            ),
+          ),
+          if (pos != null) cek('Akurasi GPS: ${pos!.accuracy.round()} m (maks. 15 m)', pos!.accuracy <= 15),
+          if (jarak != null) cek('Jarak ke kantor: ${jarak!.round()} m (maks. ${office!['radius_m']} m)', jarak! <= office!['radius_m']),
           const SizedBox(height: 24),
           FilledButton(onPressed: boleh ? kirim : null, child: const Text('Kirim Presensi')),
           OutlinedButton(onPressed: loading ? null : cekLokasi, child: const Text('Periksa Ulang Lokasi')),

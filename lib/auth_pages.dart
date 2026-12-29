@@ -42,11 +42,17 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Masuk')),
+        appBar: AppBar(),
         body: Form(
           key: form,
           child: ListView(padding: const EdgeInsets.all(20), children: [
+            const SizedBox(height: 48),
+            const Text('Selamat Datang!', textAlign: TextAlign.center, style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+            const Text('Silakan masuk ke akun Anda.', textAlign: TextAlign.center),
+            const SizedBox(height: 24),
+            const SizedBox(height: 12),
             TextFormField(controller: email, validator: cekEmail, decoration: const InputDecoration(labelText: 'Email')),
+            const SizedBox(height: 12),
             TextFormField(controller: password, validator: cekPassword, obscureText: true, decoration: const InputDecoration(labelText: 'Password')),
             const SizedBox(height: 20),
             FilledButton(onPressed: loading ? null : login, child: const Text('Masuk')),
@@ -102,12 +108,19 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Daftar Karyawan')),
+        appBar: AppBar(),
         body: Form(
           key: form,
           child: ListView(padding: const EdgeInsets.all(20), children: [
+            const SizedBox(height: 48),
+            const Text('Buat Akun', textAlign: TextAlign.center, style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+            const Text('Daftar sebagai karyawan.', textAlign: TextAlign.center),
+            const SizedBox(height: 24),
+            const SizedBox(height: 12),
             TextFormField(controller: nama, validator: wajib, decoration: const InputDecoration(labelText: 'Nama lengkap')),
+            const SizedBox(height: 12),
             TextFormField(controller: email, validator: cekEmail, decoration: const InputDecoration(labelText: 'Email')),
+            const SizedBox(height: 12),
             FutureBuilder(
               future: divisions,
               builder: (context, s) => DropdownButtonFormField<int>(
@@ -118,6 +131,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 onChanged: (v) => divisionId = v,
               ),
             ),
+            const SizedBox(height: 12),
             TextFormField(controller: password, validator: cekPassword, obscureText: true, decoration: const InputDecoration(labelText: 'Password')),
             const SizedBox(height: 20),
             FilledButton(onPressed: loading ? null : daftar, child: const Text('Daftar')),

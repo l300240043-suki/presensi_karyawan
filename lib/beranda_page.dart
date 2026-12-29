@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'core.dart';
 import 'master_pages.dart';
 import 'presensi_page.dart';
+import 'riwayat_page.dart';
+import 'theme.dart';
 
 class BerandaPage extends StatefulWidget {
   final bool isAdmin;
@@ -43,45 +45,71 @@ class _BerandaPageState extends State<BerandaPage> {
 
   // Ringkasan admin (F5)
   List<Widget> admin(List<Map<String, dynamic>> rows) {
-    Widget angka(String label, int n) => Card(child: ListTile(title: Text(label), trailing: Text('$n', style: const TextStyle(fontSize: 22))));
+    Widget kotak(String label, int n) => Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label),
+              Text('$n', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+            ]),
+          ),
+        );
     return [
-      angka('Total presensi', rows.length),
-      for (final e in statusLabel.entries) angka(e.value, rows.where((r) => r['status'] == e.key).length),
-      const Divider(),
-      menu('Shift', Icons.schedule, const ShiftPage()),
+      FilledButton.icon(
+        icon: const Icon(Icons.fact_check),
+        label: const Text('Verifikasi Presensi'),
+        onPressed: () => buka(Scaffold(appBar: AppBar(title: const Text('Verifikasi Presensi')), body: const RiwayatPage(isAdmin: true))),
+      ),
+      const SizedBox(height: 8),
+      GridView.count(
+        crossAxisCount: 2,
+        childAspectRatio: 1.7,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        children: [
+          kotak('Total', rows.length),
+          for (final e in statusLabel.entries) kotak(e.value, rows.where((r) => r['status'] == e.key).length),
+        ],
+      ),
+      const SizedBox(height: 8),
+      menu('Data Karyawan', Icons.badge, const SimpleListPage(title: 'Data Karyawan', table: 'employees', field: 'full_name')),
+      menu('Shift Kerja', Icons.schedule, const ShiftPage()),
       menu('Lokasi Kantor', Icons.location_city, const OfficePage()),
       menu('Divisi', Icons.apartment, const SimpleListPage(title: 'Divisi', table: 'divisions', field: 'name')),
-      menu('Data Karyawan', Icons.people, const SimpleListPage(title: 'Data Karyawan', table: 'employees', field: 'full_name')),
     ];
   }
 
   List<Widget> karyawan(List<Map<String, dynamic>> rows) {
     final today = rows.isEmpty ? null : rows.first;
-    String jam(String type) {
-      for (final r in today?['attendance_records'] ?? []) {
-        if (r['type'] == type) return jamWib(r['time']);
-      }
-      return '--:--';
-    }
-
     return [
       Card(
-        child: ListTile(
-          title: Text('Masuk: ${jam('masuk')}\nPulang: ${jam('pulang')}'),
-          subtitle: Text(today == null ? 'Belum presensi hari ini' : statusLabel[today['status']]!),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('Status Presensi Hari Ini: ${today == null ? 'Belum presensi' : statusLabel[today['status']]}'),
+            const SizedBox(height: 8),
+            JamMasukPulang(records: today?['attendance_records'] ?? []),
+          ]),
         ),
       ),
       const SizedBox(height: 12),
-      FilledButton(
-        onPressed: today == null ? () => buka(const PresensiPage(type: 'masuk')) : null,
-        child: const Text('Presensi Masuk'),
-      ),
-      FilledButton.tonal(
-        onPressed: today?['status'] == 'belum_lengkap'
-            ? () => buka(PresensiPage(type: 'pulang', shiftId: today!['shift_id']))
-            : null,
-        child: const Text('Presensi Pulang'),
-      ),
+      Row(children: [
+        Expanded(
+          child: FilledButton(
+            onPressed: today == null ? () => buka(const PresensiPage(type: 'masuk')) : null,
+            child: const Text('Presensi Masuk'),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: FilledButton.tonal(
+            onPressed: today?['status'] == 'belum_lengkap'
+                ? () => buka(PresensiPage(type: 'pulang', shiftId: today!['shift_id']))
+                : null,
+            child: const Text('Presensi Pulang'),
+          ),
+        ),
+      ]),
     ];
   }
 }

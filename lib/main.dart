@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth_pages.dart';
 import 'core.dart';
 import 'home_page.dart';
+import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,7 +15,7 @@ Future<void> main() async {
   runApp(MaterialApp(
     title: 'Presensi Karyawan',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(colorSchemeSeed: const Color(0xFF00288E)),
+    theme: appTheme,
     // Sesi disimpan otomatis oleh Supabase (T4)
     home: sb.auth.currentSession == null ? const LoginPage() : const HomePage(),
   ));

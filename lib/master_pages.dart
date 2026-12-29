@@ -22,7 +22,13 @@ class _SimpleListPageState extends State<SimpleListPage> {
               future: data,
               where: (r) => '${r[widget.field]}'.toLowerCase().contains(cari),
               item: (r) => Card(
-                child: ListTile(title: Text(r[widget.field]), subtitle: r['email'] == null ? null : Text(r['email'])),
+                child: ListTile(
+                  title: Text(r[widget.field]),
+                  subtitle: r['email'] == null ? null : Text(r['email']),
+                  onTap: widget.table != 'divisions'
+                      ? null
+                      : () => Navigator.push(context, MaterialPageRoute(builder: (_) => DivisiKaryawanPage(divisi: r))),
+                ),
               ),
             ),
           ),
@@ -149,6 +155,22 @@ class _CrudPageState extends State<CrudPage> {
               onTap: () => edit(r),
               trailing: IconButton(icon: const Icon(Icons.delete), onPressed: () => hapus(r)),
             ),
+          ),
+        ),
+      );
+}
+
+class DivisiKaryawanPage extends StatelessWidget {
+  final Map<String, dynamic> divisi;
+  const DivisiKaryawanPage({super.key, required this.divisi});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(divisi['name'])),
+        body: AsyncList(
+          future: sb.from('employees').select().eq('division_id', divisi['id']).order('full_name'),
+          item: (k) => Card(
+            child: ListTile(title: Text(k['full_name']), subtitle: Text(k['email'])),
           ),
         ),
       );
