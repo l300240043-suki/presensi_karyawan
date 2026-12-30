@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'core.dart';
 import 'detail_page.dart';
+import 'theme.dart';
 
 class RiwayatPage extends StatefulWidget {
   final bool isAdmin;
@@ -26,16 +27,25 @@ class _RiwayatPageState extends State<RiwayatPage> {
             future: data,
             where: (r) => '${r['employees']?['full_name']} ${r['date']} ${statusLabel[r['status']]}'.toLowerCase().contains(cari),
             item: (r) => Card(
-              child: ListTile(
-                title: Text(widget.isAdmin ? '${r['employees']?['full_name']} - ${r['date']}' : '${r['date']}'),
-                subtitle: Text(statusLabel[r['status']]!),
-                trailing: const Icon(Icons.chevron_right),
+              child: InkWell(
                 onTap: () async {
                   await Navigator.push(context, MaterialPageRoute(builder: (_) => DetailPage(row: r, isAdmin: widget.isAdmin)));
                   if (mounted) setState(() {
       data = load();
     });
                 },
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      Expanded(child: Text(widget.isAdmin ? '${r['employees']?['full_name']}\n${r['date']}' : '${r['date']}')),
+                      Text(statusLabel[r['status']]!,
+                          style: TextStyle(color: r['status'] == 'ditolak' ? Colors.red : biru, fontWeight: FontWeight.bold)),
+                    ]),
+                    const SizedBox(height: 8),
+                    JamMasukPulang(records: r['attendance_records']),
+                  ]),
+                ),
               ),
             ),
           ),
